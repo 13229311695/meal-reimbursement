@@ -58,6 +58,48 @@ macOS / Windows 自带中文字体，跳过这一步。
 python3 scripts/run_all.py --inputs ./账单目录 --outdir ./报销
 ```
 
+### 5. 交给 AI Agent 的一句话提示词
+
+不用自己敲命令，把下面两段分别贴给你的 Agent（豆包 / Claude Code / Cursor 等都行）。
+
+**① 安装（贴一次就够）**
+
+```text
+帮我安装一个 GitHub 上的技能：https://github.com/13229311695/meal-reimbursement
+
+1. 用 git clone 或下载 ZIP 把仓库拿到本地，得到 meal-reimbursement 文件夹
+2. 确认 python 版本 ≥ 3.9，在该文件夹里执行 pip install -r requirements.txt，
+   再执行 python3 -m playwright install chromium
+   （如果是 Linux 服务器，先执行 sudo apt install -y fonts-noto-cjk 装中文字体）
+3. 把这个文件夹整体复制进你的技能目录，文件夹名保持 meal-reimbursement 不变：
+   豆包办公 → ~/.doubao/agent_mode/workspace/.user_skills/
+   Claude Code → ~/.claude/skills/
+   其他 Agent → 它自己约定的 skills 目录
+4. 装完读一遍 meal-reimbursement/SKILL.md，然后告诉我：它需要哪几个输入文件、
+   会输出哪几个文件、触发词是什么。先别执行任务。
+```
+
+**② 执行（每次报销贴这次）**
+
+```text
+用 meal-reimbursement 技能帮我做餐费报销。四个文件已经放在 <这里写文件夹路径>：
+- 餐费报销表（xlsx）
+- 微信支付账单流水（xlsx）
+- 支付宝交易明细（csv）
+- 美团账单（csv）
+
+按这个口径来：只处理支付来源=微信支付/支付宝/美团的行，其他来源忽略；
+按报销表里的日期逐个对应，每个日期优先挑饮食/零食/奶茶/超市类金额最大的一笔，
+备注是“周末*2”的当天取两笔；单笔超过 25 元按 25 记，两笔各自封顶后相加（上限 50），
+并在备注里写成“周末*2(25+19)”这种算式；最后在合计行补合计金额。
+
+交付只要三个文件：支付截图.zip、支付截图排版A3.pdf、<今天日期>餐费报销表.xlsx，
+不要留任何中间文件。最后只回我一句：一共多少钱、共多少天、缺哪几天。
+```
+
+Agent 跑不动（比如没有 shell 权限）时，就退回第 4 步手动执行 `run_all.py`，或者把四个文件
+连同一个装好依赖的技能包交给它，让它只做取数和填表。
+
 ---
 
 ## 二、准备输入
